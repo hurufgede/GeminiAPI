@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Generator Laporan Laba Rugi</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background: #f4f4f4;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 700px;
+      margin: auto;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .field {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, select, button {
+      padding: 8px;
+      width: 100%;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+    table th, table td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    .add-remove-btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    button {
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 30px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>Generator Laporan Laba Rugi</h1>
+  <form id="laporanForm">
+    <!-- Nama perusahaan -->
+    <div class="field">
+      <label for="perusahaan">Nama Perusahaan</label>
+      <input type="text" id="perusahaan" name="perusahaan" placeholder="Contoh: PT Maju Jaya Abadi" required>
+    </div>
+    
+    <!-- Periode laporan -->
+    <div class="field">
+      <label for="periode">Periode Laporan</label>
+      <input type="text" id="periode" name="periode" placeholder="Contoh: 1 Januari - 31 Desember 2024" required>
+    </div>
+    
+    <!-- Input transaksi -->
+    <h2>Data Transaksi</h2>
+    <table id="transaksiTable">
+      <thead>
+        <tr>
+          <th>Kategori</th>
+          <th>Keterangan</th>
+          <th>Jumlah (Rp)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <select name="kategori[]">
+              <option value="Pendapatan">Pendapatan</option>
+              <option value="Beban">Beban</option>
+            </select>
+          </td>
+          <td><input type="text" name="keterangan[]" placeholder="Contoh: Penjualan Produk"></td>
+          <td><input type="number" name="jumlah[]" step="1000" placeholder="Contoh: 5000000"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="add-remove-btns">
+      <button type="button" onclick="addRow()">+ Tambah Transaksi</button>
+      <button type="button" onclick="removeRow()">- Hapus Transaksi</button>
+    </div>
+    
+    <div class="field">
+      <button type="submit">Generate Laporan</button>
+    </div>
+  </form>
+
+  <div id="result"></div>
+
+  <script>
+    function addRow() {
+      const table = document.getElementById("transaksiTable").getElementsByTagName("tbody")[0];
+      const newRow = table.rows[0].cloneNode(true);
+      newRow.querySelectorAll("input").forEach(input => input.value = "");
+      table.appendChild(newRow);
+    }
+
+    function removeRow() {
+      const table = document.getElementById("transaksiTable").getElementsByTagName("tbody")[0];
+      if (table.rows.length > 1) {
+        table.deleteRow(table.rows.length - 1);
+      }
+    }
+
+    document.getElementById("laporanForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(this);
+      const data = Object.fromEntries(formData.entries());
+      data.kategori = formData.getAll("kategori[]");
+      data.keterangan = formData.getAll("keterangan[]");
+      data.jumlah = formData.getAll("jumlah[]");
+
+      const response = await fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.text();
+      document.getElementById("result").innerHTML = result;
+    });
+  </script>
+</body>
+</html>
